@@ -74,7 +74,7 @@ Aplikasi Android native untuk sistem **Kotak Saran Mahasiswa** Politeknik Statis
 
 1. **Clone repository**
    ```bash
-   git clone https://git.stis.ac.id/222312968/kotaksaran_api
+   git clone https://git.stis.ac.id/kotaksaran/kotaksaran-android.git
    cd kotaksaran_api/KotakSaran
    ```
 
