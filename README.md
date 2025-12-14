@@ -1,4 +1,4 @@
-# 📱 KotakSaran - Android App
+#  KotakSaran - Android App
 
 Aplikasi Android native untuk sistem **Kotak Saran Mahasiswa** Politeknik Statistika STIS. Dibangun dengan **Jetpack Compose** dan **Material 3 Design**.
 
@@ -131,21 +131,7 @@ KotakSaran/
 └── build.gradle.kts
 ```
 
----
-
-## 📱 Screenshots
-
-| Splash | Login | Beranda |
-|--------|-------|---------|
-| Logo animasi | Form login | Kirim saran |
-
-| Saran Saya | Admin Dashboard | Detail Saran |
-|------------|-----------------|--------------|
-| Riwayat saran | Daftar saran | Ubah status & tanggapan |
-
----
-
-## 🐛 Troubleshooting
+##  Troubleshooting
 
 ### Tidak bisa connect ke server
 1. Pastikan backend sudah running di port 8083
