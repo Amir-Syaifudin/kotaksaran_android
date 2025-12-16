@@ -47,8 +47,16 @@ fun ProfileScreen(
             } else {
                 error = "Gagal memuat profil"
             }
+        } catch (e: java.net.UnknownHostException) {
+            error = "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
+        } catch (e: java.net.SocketTimeoutException) {
+            error = "Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons."
+        } catch (e: java.net.ConnectException) {
+            error = "Gagal terhubung ke server. Pastikan koneksi internet tersedia."
+        } catch (e: java.io.IOException) {
+            error = "Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}"
         } catch (e: Exception) {
-            error = e.localizedMessage ?: "Terjadi kesalahan"
+            error = "Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}"
         } finally {
             isLoading = false
         }
@@ -215,8 +223,16 @@ fun ProfileScreen(
                                                 } else {
                                                     snackbarHostState.showSnackbar("Gagal memperbarui profil")
                                                 }
+                                            } catch (e: java.net.UnknownHostException) {
+                                                snackbarHostState.showSnackbar("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
+                                            } catch (e: java.net.SocketTimeoutException) {
+                                                snackbarHostState.showSnackbar("Koneksi timeout. Internet Anda mungkin lambat.")
+                                            } catch (e: java.net.ConnectException) {
+                                                snackbarHostState.showSnackbar("Gagal terhubung ke server. Periksa koneksi internet.")
+                                            } catch (e: java.io.IOException) {
+                                                snackbarHostState.showSnackbar("Masalah jaringan. Periksa koneksi internet Anda.")
                                             } catch (e: Exception) {
-                                                snackbarHostState.showSnackbar("Error: ${e.localizedMessage}")
+                                                snackbarHostState.showSnackbar("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}")
                                             } finally {
                                                 isSaving = false
                                             }

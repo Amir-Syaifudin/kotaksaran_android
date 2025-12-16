@@ -88,8 +88,16 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
                         SuggestionState.Error(errorBody ?: "Gagal mengirim saran")
                 }
 
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionState.value = SuggestionState.Error("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionState.value = SuggestionState.Error("Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons.")
+            } catch (e: java.net.ConnectException) {
+                _suggestionState.value = SuggestionState.Error("Gagal terhubung ke server. Pastikan server berjalan dan koneksi internet tersedia.")
+            } catch (e: java.io.IOException) {
+                _suggestionState.value = SuggestionState.Error("Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}")
             } catch (e: Exception) {
-                _suggestionState.value = SuggestionState.Error("Error: ${e.localizedMessage}")
+                _suggestionState.value = SuggestionState.Error("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}")
             }
         }
     }
@@ -111,9 +119,25 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
                     )
                 }
 
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
+                )
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons."
+                )
+            } catch (e: java.net.ConnectException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Gagal terhubung ke server. Pastikan koneksi internet tersedia."
+                )
+            } catch (e: java.io.IOException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}"
+                )
             } catch (e: Exception) {
                 _suggestionsListState.value = SuggestionsListState.Error(
-                    "Error: ${e.localizedMessage}"
+                    "Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}"
                 )
             }
         }
@@ -143,8 +167,16 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
                     _suggestionState.value = SuggestionState.Error(errorBody ?: "Gagal menghapus saran")
                 }
 
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionState.value = SuggestionState.Error("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionState.value = SuggestionState.Error("Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons.")
+            } catch (e: java.net.ConnectException) {
+                _suggestionState.value = SuggestionState.Error("Gagal terhubung ke server. Pastikan koneksi internet tersedia.")
+            } catch (e: java.io.IOException) {
+                _suggestionState.value = SuggestionState.Error("Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}")
             } catch (e: Exception) {
-                _suggestionState.value = SuggestionState.Error("Error: ${e.localizedMessage}")
+                _suggestionState.value = SuggestionState.Error("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}")
             }
         }
     }
@@ -168,9 +200,25 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
                     )
                 }
 
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
+                )
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons."
+                )
+            } catch (e: java.net.ConnectException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Gagal terhubung ke server. Pastikan koneksi internet tersedia."
+                )
+            } catch (e: java.io.IOException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}"
+                )
             } catch (e: Exception) {
                 _suggestionsListState.value = SuggestionsListState.Error(
-                    "Error: ${e.localizedMessage}"
+                    "Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}"
                 )
             }
         }
@@ -189,8 +237,16 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
                 } else {
                     _suggestionState.value = SuggestionState.Error("Gagal mengirim tanggapan")
                 }
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionState.value = SuggestionState.Error("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionState.value = SuggestionState.Error("Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons.")
+            } catch (e: java.net.ConnectException) {
+                _suggestionState.value = SuggestionState.Error("Gagal terhubung ke server. Pastikan koneksi internet tersedia.")
+            } catch (e: java.io.IOException) {
+                _suggestionState.value = SuggestionState.Error("Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}")
             } catch (e: Exception) {
-                _suggestionState.value = SuggestionState.Error("Error: ${e.localizedMessage}")
+                _suggestionState.value = SuggestionState.Error("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}")
             }
         }
     }
@@ -208,8 +264,16 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
                 } else {
                     _suggestionState.value = SuggestionState.Error("Gagal memperbarui status")
                 }
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionState.value = SuggestionState.Error("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionState.value = SuggestionState.Error("Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons.")
+            } catch (e: java.net.ConnectException) {
+                _suggestionState.value = SuggestionState.Error("Gagal terhubung ke server. Pastikan koneksi internet tersedia.")
+            } catch (e: java.io.IOException) {
+                _suggestionState.value = SuggestionState.Error("Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}")
             } catch (e: Exception) {
-                _suggestionState.value = SuggestionState.Error("Error: ${e.localizedMessage}")
+                _suggestionState.value = SuggestionState.Error("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}")
             }
         }
     }
@@ -242,8 +306,16 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
                     // Status updated successfully, tanggapan might already exist
                     _suggestionState.value = SuggestionState.Success("Status berhasil diperbarui")
                 }
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionState.value = SuggestionState.Error("Tidak dapat terhubung ke server. Periksa koneksi internet Anda.")
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionState.value = SuggestionState.Error("Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons.")
+            } catch (e: java.net.ConnectException) {
+                _suggestionState.value = SuggestionState.Error("Gagal terhubung ke server. Pastikan koneksi internet tersedia.")
+            } catch (e: java.io.IOException) {
+                _suggestionState.value = SuggestionState.Error("Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}")
             } catch (e: Exception) {
-                _suggestionState.value = SuggestionState.Error("Error: ${e.localizedMessage}")
+                _suggestionState.value = SuggestionState.Error("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}")
             }
         }
     }
