@@ -13,9 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.kotaksaran.data.api.RetrofitClient
+import com.example.kotaksaran.data.models.ChangePasswordRequest
 import com.example.kotaksaran.data.models.UpdateProfileRequest
 import com.example.kotaksaran.data.models.UserProfileResponse
 import com.example.kotaksaran.ui.theme.PrimaryPurple
@@ -33,6 +36,19 @@ fun ProfileScreen(
     var isEditing by remember { mutableStateOf(false) }
     var editedNama by remember { mutableStateOf("") }
     var isSaving by remember { mutableStateOf(false) }
+    
+    // Change Password Dialog States
+    var showChangePasswordDialog by remember { mutableStateOf(false) }
+    var oldPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var isChangingPassword by remember { mutableStateOf(false) }
+    var showOldPassword by remember { mutableStateOf(false) }
+    var showNewPassword by remember { mutableStateOf(false) }
+    
+    // Delete Account Dialog States
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var isDeleting by remember { mutableStateOf(false) }
     
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -255,21 +271,256 @@ fun ProfileScreen(
                                 }
                             }
                         } else {
-                            Button(
-                                onClick = { isEditing = true },
+                            // Action Buttons
+                            Column(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple)
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Icon(Icons.Default.Edit, "Edit")
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Edit Profil")
+                                // Edit Profile Button
+                                Button(
+                                    onClick = { isEditing = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple)
+                                ) {
+                                    Icon(Icons.Default.Edit, "Edit")
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Edit Profil")
+                                }
+                                
+                                // Change Password Button
+                                OutlinedButton(
+                                    onClick = { showChangePasswordDialog = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryPurple)
+                                ) {
+                                    Icon(Icons.Default.Lock, "Ganti Password")
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Ganti Password")
+                                }
+                                
+                                // Delete Account Button
+                                OutlinedButton(
+                                    onClick = { showDeleteDialog = true },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)
+                                ) {
+                                    Icon(Icons.Default.Delete, "Hapus Akun", tint = Color.Red)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Hapus Akun", color = Color.Red)
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+    
+    // Change Password Dialog
+    if (showChangePasswordDialog) {
+        AlertDialog(
+            onDismissRequest = { 
+                showChangePasswordDialog = false
+                oldPassword = ""
+                newPassword = ""
+                confirmPassword = ""
+            },
+            title = { 
+                Text("Ganti Password", fontWeight = FontWeight.Bold, color = PrimaryPurple) 
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = oldPassword,
+                        onValueChange = { oldPassword = it },
+                        label = { Text("Password Lama") },
+                        leadingIcon = { Icon(Icons.Default.Lock, "Password Lama") },
+                        trailingIcon = {
+                            IconButton(onClick = { showOldPassword = !showOldPassword }) {
+                                Icon(
+                                    if (showOldPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    "Toggle visibility"
+                                )
+                            }
+                        },
+                        visualTransformation = if (showOldPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    
+                    OutlinedTextField(
+                        value = newPassword,
+                        onValueChange = { newPassword = it },
+                        label = { Text("Password Baru") },
+                        leadingIcon = { Icon(Icons.Default.Lock, "Password Baru") },
+                        trailingIcon = {
+                            IconButton(onClick = { showNewPassword = !showNewPassword }) {
+                                Icon(
+                                    if (showNewPassword) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    "Toggle visibility"
+                                )
+                            }
+                        },
+                        visualTransformation = if (showNewPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        supportingText = { Text("Minimal 6 karakter") }
+                    )
+                    
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text("Konfirmasi Password Baru") },
+                        leadingIcon = { Icon(Icons.Default.Lock, "Konfirmasi") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        isError = confirmPassword.isNotEmpty() && confirmPassword != newPassword,
+                        supportingText = {
+                            if (confirmPassword.isNotEmpty() && confirmPassword != newPassword) {
+                                Text("Password tidak cocok", color = Color.Red)
+                            }
+                        }
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            // Validation
+                            if (oldPassword.isEmpty()) {
+                                snackbarHostState.showSnackbar("Password lama tidak boleh kosong")
+                                return@launch
+                            }
+                            if (newPassword.length < 6) {
+                                snackbarHostState.showSnackbar("Password baru minimal 6 karakter")
+                                return@launch
+                            }
+                            if (newPassword != confirmPassword) {
+                                snackbarHostState.showSnackbar("Konfirmasi password tidak cocok")
+                                return@launch
+                            }
+                            
+                            isChangingPassword = true
+                            try {
+                                val response = RetrofitClient.apiService.changePassword(
+                                    ChangePasswordRequest(oldPassword, newPassword)
+                                )
+                                if (response.isSuccessful) {
+                                    showChangePasswordDialog = false
+                                    oldPassword = ""
+                                    newPassword = ""
+                                    confirmPassword = ""
+                                    snackbarHostState.showSnackbar("Password berhasil diubah")
+                                } else {
+                                    val errorMessage = when (response.code()) {
+                                        400 -> "Password lama salah"
+                                        401 -> "Sesi habis, silakan login ulang"
+                                        else -> "Gagal mengubah password"
+                                    }
+                                    snackbarHostState.showSnackbar(errorMessage)
+                                }
+                            } catch (e: Exception) {
+                                snackbarHostState.showSnackbar("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi"}")
+                            } finally {
+                                isChangingPassword = false
+                            }
+                        }
+                    },
+                    enabled = !isChangingPassword && oldPassword.isNotEmpty() && newPassword.length >= 6 && newPassword == confirmPassword,
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryPurple)
+                ) {
+                    if (isChangingPassword) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Simpan")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { 
+                    showChangePasswordDialog = false
+                    oldPassword = ""
+                    newPassword = ""
+                    confirmPassword = ""
+                }) {
+                    Text("Batal")
+                }
+            }
+        )
+    }
+    
+    // Delete Account Confirmation Dialog
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            icon = {
+                Icon(
+                    Icons.Default.Warning,
+                    contentDescription = "Warning",
+                    tint = Color.Red,
+                    modifier = Modifier.size(48.dp)
+                )
+            },
+            title = { 
+                Text("Hapus Akun?", fontWeight = FontWeight.Bold, color = Color.Red) 
+            },
+            text = {
+                Text(
+                    "Apakah Anda yakin ingin menghapus akun ini? Semua data akan dihapus permanen dan tidak dapat dikembalikan.",
+                    fontSize = 14.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            isDeleting = true
+                            try {
+                                val response = RetrofitClient.apiService.deleteAccount()
+                                if (response.isSuccessful) {
+                                    showDeleteDialog = false
+                                    snackbarHostState.showSnackbar("Akun berhasil dihapus")
+                                    // Logout and redirect to login
+                                    onLogout()
+                                } else {
+                                    snackbarHostState.showSnackbar("Gagal menghapus akun")
+                                }
+                            } catch (e: Exception) {
+                                snackbarHostState.showSnackbar("Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi"}")
+                            } finally {
+                                isDeleting = false
+                            }
+                        }
+                    },
+                    enabled = !isDeleting,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) {
+                    if (isDeleting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Ya, Hapus Akun")
+                    }
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showDeleteDialog = false }) {
+                    Text("Batal")
+                }
+            }
+        )
     }
 }
 

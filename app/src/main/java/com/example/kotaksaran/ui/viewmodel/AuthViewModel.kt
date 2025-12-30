@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 sealed class AuthState {
     object Idle : AuthState()
     object Loading : AuthState()
-    data class Success(val message: String) : AuthState()
+    data class Success(val message: String, val role: String? = null) : AuthState()
     data class Error(val message: String) : AuthState()
 }
 
@@ -155,7 +155,7 @@ class AuthViewModel(private val context: Context) : ViewModel() {
                         // Update role FIRST, then set logged in, then success
                         _userRole.value = loginResponse.role
                         _isLoggedIn.value = true
-                        _authState.value = AuthState.Success("Login berhasil!")
+                        _authState.value = AuthState.Success("Login berhasil!", loginResponse.role)
                         android.util.Log.d("AuthViewModel", "Login state updated to Success and isLoggedIn=true")
                     } else {
                         _authState.value = AuthState.Error("Response kosong dari server")

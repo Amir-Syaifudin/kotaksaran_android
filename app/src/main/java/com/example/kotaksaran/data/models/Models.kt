@@ -107,3 +107,9 @@ data class UserProfileResponse(
 data class UpdateProfileRequest(
     val nama: String
 )
+
+// Change Password Request
+data class ChangePasswordRequest(
+    val oldPassword: String,
+    val newPassword: String
+)

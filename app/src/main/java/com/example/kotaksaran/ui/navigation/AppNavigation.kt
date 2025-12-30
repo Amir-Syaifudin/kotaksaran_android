@@ -1,6 +1,7 @@
 package com.example.kotaksaran.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -128,6 +129,7 @@ fun AppNavigation(
         }
 
         composable(Screen.AdminDashboard.route) {
+            val userRole = authViewModel.userRole.collectAsState().value ?: ""
             AdminDashboardScreen(
                 suggestionViewModel = suggestionViewModel,
                 onNavigateToProfile = {
@@ -138,7 +140,8 @@ fun AppNavigation(
                     navController.navigate(Screen.Login.route) {
                         popUpTo(0) { inclusive = true }
                     }
-                }
+                },
+                userRole = userRole
             )
         }
 

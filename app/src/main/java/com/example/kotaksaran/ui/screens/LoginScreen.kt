@@ -49,9 +49,9 @@ fun LoginScreen(
         
         when (val state = authState) {
             is AuthState.Success -> {
-                // Navigate immediately on success
+                // Navigate immediately on success, using role from the state
                 hasNavigated = true
-                onLoginSuccess(userRole ?: "MAHASISWA")
+                onLoginSuccess(state.role ?: userRole ?: "ROLE_MAHASISWA")
             }
             is AuthState.Error -> {
                 dialogMessage = state.message

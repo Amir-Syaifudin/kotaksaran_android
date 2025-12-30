@@ -32,7 +32,8 @@ import kotlinx.coroutines.launch
 fun AdminDashboardScreen(
     suggestionViewModel: SuggestionViewModel,
     onNavigateToProfile: () -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    userRole: String = "" // Added parameter for user role
 ) {
     val listState by suggestionViewModel.suggestionsListState.collectAsState()
     val actionState by suggestionViewModel.suggestionState.collectAsState()
@@ -41,6 +42,9 @@ fun AdminDashboardScreen(
     var showDetailDialog by remember { mutableStateOf(false) }
     var responseText by remember { mutableStateOf("") }
     var selectedStatus by remember { mutableStateOf("") }
+    
+    // Super Admin automatically sees all suggestions
+    val isSuperAdmin = userRole == "ROLE_ADMIN"
     
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -52,9 +56,13 @@ fun AdminDashboardScreen(
         "SELESAI" to "Saran Anda telah selesai ditangani. Terima kasih atas kontribusinya."
     )
 
-    // Load data on start
+    // Load data on start - Super Admin sees all, others see their role-specific
     LaunchedEffect(Unit) {
-        suggestionViewModel.loadAdminSuggestions()
+        if (isSuperAdmin) {
+            suggestionViewModel.loadAllSuggestions()
+        } else {
+            suggestionViewModel.loadAdminSuggestions()
+        }
     }
 
     // Handle action state changes
@@ -64,7 +72,12 @@ fun AdminDashboardScreen(
                 scope.launch {
                     snackbarHostState.showSnackbar((actionState as SuggestionState.Success).message)
                 }
-                suggestionViewModel.loadAdminSuggestions()
+                // Reload based on user role
+                if (isSuperAdmin) {
+                    suggestionViewModel.loadAllSuggestions()
+                } else {
+                    suggestionViewModel.loadAdminSuggestions()
+                }
                 suggestionViewModel.resetSuggestionState()
             }
             is SuggestionState.Error -> {
@@ -81,10 +94,25 @@ fun AdminDashboardScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Admin Dashboard", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    Column {
+                        Text("Admin Dashboard", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        if (isSuperAdmin) {
+                            Text(
+                                text = "Super Admin - Semua Saran",
+                                fontSize = 12.sp,
+                                color = Color.White.copy(alpha = 0.8f)
+                            )
+                        }
+                    }
                 },
                 actions = {
-                    IconButton(onClick = { suggestionViewModel.loadAdminSuggestions() }) {
+                    IconButton(onClick = { 
+                        if (isSuperAdmin) {
+                            suggestionViewModel.loadAllSuggestions()
+                        } else {
+                            suggestionViewModel.loadAdminSuggestions()
+                        }
+                    }) {
                         Icon(Icons.Default.Refresh, "Refresh", tint = Color.White)
                     }
                     IconButton(onClick = onNavigateToProfile) {
@@ -103,67 +131,77 @@ fun AdminDashboardScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .background(Color(0xFFF8FAFC))
         ) {
-            when (val state = listState) {
-                is SuggestionsListState.Loading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                        color = PrimaryPurple
-                    )
-                }
-                is SuggestionsListState.Error -> {
-                    Column(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(Icons.Default.Warning, "Error", tint = Color.Red, modifier = Modifier.size(48.dp))
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("Error: ${state.message}", color = Color.Red)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Button(onClick = { suggestionViewModel.loadAdminSuggestions() }) {
-                            Text("Coba Lagi")
-                        }
+            
+            // Content
+            Box(modifier = Modifier.fillMaxSize()) {
+                when (val state = listState) {
+                    is SuggestionsListState.Loading -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.Center),
+                            color = PrimaryPurple
+                        )
                     }
-                }
-                is SuggestionsListState.Success -> {
-                    if (state.suggestions.isEmpty()) {
+                    is SuggestionsListState.Error -> {
                         Column(
                             modifier = Modifier.align(Alignment.Center),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(Icons.Default.CheckCircle, "Empty", tint = Color.Gray, modifier = Modifier.size(64.dp))
+                            Icon(Icons.Default.Warning, "Error", tint = Color.Red, modifier = Modifier.size(48.dp))
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("Belum ada saran masuk.", color = Color.Gray, fontSize = 16.sp)
-                        }
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(state.suggestions) { suggestion ->
-                                AdminSuggestionItem(
-                                    suggestion = suggestion,
-                                    onClick = {
-                                        selectedSuggestion = suggestion
-                                        selectedStatus = suggestion.status.name
-                                        // Set default tanggapan based on existing or template
-                                        responseText = suggestion.tanggapan?.isiTanggapan 
-                                            ?: tanggapanTemplates[suggestion.status.name] 
-                                            ?: ""
-                                        showDetailDialog = true
-                                    }
-                                )
+                            Text("Error: ${state.message}", color = Color.Red)
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Button(onClick = {
+                                if (isSuperAdmin) {
+                                    suggestionViewModel.loadAllSuggestions()
+                                } else {
+                                    suggestionViewModel.loadAdminSuggestions()
+                                }
+                            }) {
+                                Text("Coba Lagi")
                             }
                         }
                     }
+                    is SuggestionsListState.Success -> {
+                        if (state.suggestions.isEmpty()) {
+                            Column(
+                                modifier = Modifier.align(Alignment.Center),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Icon(Icons.Default.CheckCircle, "Empty", tint = Color.Gray, modifier = Modifier.size(64.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text("Belum ada saran masuk.", color = Color.Gray, fontSize = 16.sp)
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(state.suggestions) { suggestion ->
+                                    AdminSuggestionItem(
+                                        suggestion = suggestion,
+                                        showTujuan = isSuperAdmin,
+                                        onClick = {
+                                            selectedSuggestion = suggestion
+                                            selectedStatus = suggestion.status.name
+                                            responseText = suggestion.tanggapan?.isiTanggapan 
+                                                ?: tanggapanTemplates[suggestion.status.name] 
+                                                ?: ""
+                                            showDetailDialog = true
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    else -> {}
                 }
-                else -> {}
             }
         }
     }
@@ -215,6 +253,17 @@ fun AdminDashboardScreen(
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Text("Tujuan: ", fontSize = 12.sp, color = Color.Gray)
                                 Text(selectedSuggestion?.tujuan ?: "", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                            
+                            // Show pengirim for Super Admin
+                            if (isSuperAdmin && selectedSuggestion?.pengirim != null && selectedSuggestion?.anonim == false) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text("Pengirim: ", fontSize = 12.sp, color = Color.Gray)
+                                Text(
+                                    "${selectedSuggestion?.pengirim?.nama} (${selectedSuggestion?.pengirim?.nim})",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
@@ -310,7 +359,11 @@ fun AdminDashboardScreen(
 }
 
 @Composable
-fun AdminSuggestionItem(suggestion: Suggestion, onClick: () -> Unit) {
+fun AdminSuggestionItem(
+    suggestion: Suggestion, 
+    onClick: () -> Unit,
+    showTujuan: Boolean = true
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -379,12 +432,12 @@ fun AdminSuggestionItem(suggestion: Suggestion, onClick: () -> Unit) {
             
             Spacer(modifier = Modifier.height(8.dp))
             
-            // Tujuan info
+            // Tujuan info (always show for clarity)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Send, "Tujuan", modifier = Modifier.size(14.dp), tint = Color.Gray)
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "Kirim ke: ${suggestion.tujuan ?: "-"}",
+                    text = "Tujuan: ${suggestion.tujuan ?: "-"}",
                     fontSize = 12.sp,
                     color = Color.Gray
                 )

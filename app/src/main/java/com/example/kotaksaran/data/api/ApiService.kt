@@ -48,4 +48,14 @@ interface ApiService {
 
     @PUT("users/me")
     suspend fun updateProfile(@Body request: UpdateProfileRequest): Response<UserProfileResponse>
+
+    @PUT("users/change-password")
+    suspend fun changePassword(@Body request: ChangePasswordRequest): Response<Map<String, Any>>
+
+    @DELETE("users/me")
+    suspend fun deleteAccount(): Response<Map<String, Any>>
+
+    // Super Admin - Get All Suggestions
+    @GET("saran/admin/semua")
+    suspend fun getAllSuggestions(): Response<List<Suggestion>>
 }

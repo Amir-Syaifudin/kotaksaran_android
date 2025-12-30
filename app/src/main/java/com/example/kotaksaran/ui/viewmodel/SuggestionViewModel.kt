@@ -224,6 +224,48 @@ class SuggestionViewModel(private val context: Context) : ViewModel() {
         }
     }
 
+    // Super Admin: Load all suggestions from all sources
+    fun loadAllSuggestions() {
+        viewModelScope.launch {
+            try {
+                _suggestionsListState.value = SuggestionsListState.Loading
+
+                val response = apiService.getAllSuggestions()
+
+                if (response.isSuccessful) {
+                    val suggestions = response.body() ?: emptyList()
+                    _suggestionsListState.value = SuggestionsListState.Success(suggestions)
+                } else {
+                    val errorBody = response.errorBody()?.string()
+                    _suggestionsListState.value = SuggestionsListState.Error(
+                        errorBody ?: "Gagal memuat semua saran"
+                    )
+                }
+
+            } catch (e: java.net.UnknownHostException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
+                )
+            } catch (e: java.net.SocketTimeoutException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Koneksi timeout. Internet Anda mungkin lambat atau server tidak merespons."
+                )
+            } catch (e: java.net.ConnectException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Gagal terhubung ke server. Pastikan koneksi internet tersedia."
+                )
+            } catch (e: java.io.IOException) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Masalah jaringan: ${e.localizedMessage ?: "Periksa koneksi internet Anda."}"
+                )
+            } catch (e: Exception) {
+                _suggestionsListState.value = SuggestionsListState.Error(
+                    "Terjadi kesalahan: ${e.localizedMessage ?: "Silakan coba lagi."}"
+                )
+            }
+        }
+    }
+
     fun respondToSuggestion(id: Long, responseText: String) {
         viewModelScope.launch {
             try {
